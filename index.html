@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Llama — Your Travel Assistant</title>
+  <meta name="description" content="Plan trips anywhere in the world by chatting with Llama, your AI travel assistant." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦙</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="/"><span class="logo-mark">🦙</span>Llama</a>
+    <div class="spacer"></div>
+    <select class="lang-select hide-sm" id="lang" aria-label="Language">
+      <option value="en">🌐 English</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="ja">日本語</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+    <a class="btn btn-primary" href="subscribe.html">Subscribe</a>
+  </header>
+
+  <div class="app">
+    <aside class="sidebar">
+      <button class="btn btn-ghost" id="newTrip" type="button">＋ New trip</button>
+      <div>
+        <h3>Your trips</h3>
+        <ul class="trip-list">
+          <li><button class="active" type="button" data-prompt="Plan 5 days in Kyoto in April"><span class="flag">🇯🇵</span><span>Kyoto in spring<small>Apr 12 – 17</small></span></button></li>
+          <li><button type="button" data-prompt="Find flights from London to Lisbon next weekend"><span class="flag">🇵🇹</span><span>Lisbon weekend<small>Draft</small></span></button></li>
+          <li><button type="button" data-prompt="What do I need to visit Peru as an Indian citizen?"><span class="flag">🇵🇪</span><span>Peru &amp; Machu Picchu<small>Visa check</small></span></button></li>
+        </ul>
+      </div>
+      <div class="upsell">
+        <strong>Travel without limits</strong>
+        <p>Unlimited itineraries, live price alerts and offline trip guides in 40+ languages.</p>
+        <a class="btn btn-primary" href="subscribe.html">See plans</a>
+      </div>
+    </aside>
+
+    <main class="chat">
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="messages-inner" id="thread">
+          <div class="welcome">
+            <h1 id="greeting">Where to next?</h1>
+            <p>Ask Llama to plan trips, compare flights, check visas or find hidden gems, in any language.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer-inner">
+          <div class="chips" id="chips">
+            <button class="chip" type="button">🗾 5 days in Kyoto in April</button>
+            <button class="chip" type="button">✈️ Flights London → Lisbon</button>
+            <button class="chip" type="button">🛂 Visa for Peru</button>
+            <button class="chip" type="button">🏝️ Cheap beach trip in December</button>
+          </div>
+          <form class="composer" id="composer">
+            <textarea id="input" rows="1" placeholder="Ask Llama anything about your trip…" aria-label="Message"></textarea>
+            <button class="send" id="send" type="submit" aria-label="Send" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </form>
+          <p class="fineprint">This is a demo. Prices and availability are illustrative.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "llama",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "26.x" },
+  "dependencies": {
+    "stripe": "^23.2.0"
+  }
+}

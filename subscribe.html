@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Subscribe — Llama</title>
+  <meta name="description" content="Choose a Llama plan for unlimited AI travel planning." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦙</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="/"><span class="logo-mark">🦙</span>Llama</a>
+    <div class="spacer"></div>
+    <a class="btn btn-ghost" href="/">← Back to chat</a>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <h1>Plan every trip, anywhere</h1>
+      <p>One assistant for flights, stays, visas and local tips in 190+ countries. Cancel anytime.</p>
+    </section>
+
+    <div class="controls">
+      <div class="toggle" role="group" aria-label="Billing period">
+        <button type="button" class="on" data-period="monthly">Monthly</button>
+        <button type="button" data-period="yearly">Yearly <span class="save">−20%</span></button>
+      </div>
+      <select class="lang-select" id="currency" aria-label="Currency">
+        <option value="USD">$ USD</option>
+        <option value="EUR">€ EUR</option>
+        <option value="GBP">£ GBP</option>
+        <option value="INR">₹ INR</option>
+        <option value="JPY">¥ JPY</option>
+        <option value="BRL">R$ BRL</option>
+      </select>
+    </div>
+
+    <section class="plans">
+      <article class="plan">
+        <h2>Free</h2>
+        <p class="desc">For the occasional getaway.</p>
+        <div><span class="amount" data-usd="0">$0</span> <span class="per">/ month</span></div>
+        <div class="billed">&nbsp;</div>
+        <ul>
+          <li>5 trip plans per month</li>
+          <li>Flight &amp; hotel search</li>
+          <li>Visa &amp; entry checks</li>
+        </ul>
+        <a class="btn btn-ghost" href="/">Keep using free</a>
+      </article>
+
+      <article class="plan featured">
+        <span class="badge">Most popular</span>
+        <h2>Explorer</h2>
+        <p class="desc">For people who travel a few times a year.</p>
+        <div><span class="amount" data-usd="9">$9</span> <span class="per">/ month</span></div>
+        <div class="billed"></div>
+        <ul>
+          <li>Unlimited itineraries</li>
+          <li>Live price-drop alerts</li>
+          <li>Offline trip guides &amp; maps</li>
+          <li>Chat in 40+ languages</li>
+        </ul>
+        <form method="post" action="/api/checkout">
+          <input type="hidden" name="plan" value="explorer" />
+          <input type="hidden" name="period" value="monthly" class="period-field" />
+          <button class="btn btn-primary" type="submit"><span class="trial-label">Start 7-day free trial</span></button>
+        </form>
+      </article>
+
+      <article class="plan">
+        <h2>Globetrotter</h2>
+        <p class="desc">For frequent flyers and families.</p>
+        <div><span class="amount" data-usd="19">$19</span> <span class="per">/ month</span></div>
+        <div class="billed"></div>
+        <ul>
+          <li>Everything in Explorer</li>
+          <li>Share trips with up to 6 travelers</li>
+          <li>Real-time disruption rebooking help</li>
+          <li>Priority 24/7 support</li>
+        </ul>
+        <form method="post" action="/api/checkout">
+          <input type="hidden" name="plan" value="globetrotter" />
+          <input type="hidden" name="period" value="monthly" class="period-field" />
+          <button class="btn btn-primary" type="submit"><span class="trial-label">Start 7-day free trial</span></button>
+        </form>
+      </article>
+    </section>
+
+    <p class="fineprint" id="checkoutError" style="display:none;color:var(--brand);font-size:0.9rem">
+      Something went wrong starting checkout. Please try again.
+    </p>
+    <p class="fineprint" style="font-size:0.85rem;margin-top:20px">
+      Prices include tax. You'll pay in your local currency at checkout, and you won't be charged until your free trial ends.
+      Cancel anytime for a pro-rata refund of unused time.
+    </p>
+
+    <section class="signup" style="text-align:center">
+      <h2>Already a subscriber?</h2>
+      <p class="sub">Update your card, switch plans, download invoices or cancel.</p>
+      <a class="btn btn-ghost" href="https://billing.stripe.com/p/login/test_fZudR80JJcgM64Tf618k800">Manage subscription</a>
+    </section>
+
+    <div class="trust">
+      <span>🌍 190+ countries</span>
+      <span>🗣️ 40+ languages</span>
+      <span>🔒 Cancel anytime</span>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const rates = { USD: [1, "$"], EUR: [0.92, "€"], GBP: [0.79, "£"], INR: [83, "₹"], JPY: [150, "¥"], BRL: [5, "R$"] };
+      let period = "monthly";
+      const currency = document.getElementById("currency");
+
+      function render() {
+        const [rate, sym] = rates[currency.value];
+        document.querySelectorAll(".plan").forEach((plan) => {
+          const amt = plan.querySelector(".amount");
+          const usd = Number(amt.dataset.usd);
+          const monthly = usd * (period === "yearly" ? 0.8 : 1) * rate;
+          const round = (n) => (rate >= 50 ? Math.round(n / 10) * 10 : Math.round(n * 100) / 100);
+          const fmt = (n) => sym + round(n).toLocaleString(undefined, { maximumFractionDigits: rate >= 50 ? 0 : 2 });
+          amt.textContent = fmt(monthly);
+          const billed = plan.querySelector(".billed");
+          billed.innerHTML = usd && period === "yearly" ? `Billed ${fmt(monthly * 12)} yearly` : "&nbsp;";
+        });
+      }
+
+      document.querySelectorAll(".toggle button").forEach((b) =>
+        b.addEventListener("click", () => {
+          document.querySelectorAll(".toggle button").forEach((x) => x.classList.remove("on"));
+          b.classList.add("on");
+          period = b.dataset.period;
+          document.querySelectorAll(".period-field").forEach((f) => (f.value = period));
+          document.querySelectorAll(".trial-label").forEach(
+            (l) => (l.textContent = period === "yearly" ? "Start with 1 month free" : "Start 7-day free trial")
+          );
+          render();
+        })
+      );
+      currency.addEventListener("change", render);
+
+      if (new URLSearchParams(location.search).get("error")) {
+        document.getElementById("checkoutError").style.display = "block";
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
