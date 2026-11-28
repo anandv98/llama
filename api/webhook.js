@@ -18,13 +18,24 @@ export async function POST(request) {
     switch (event.type) {
       case "checkout.session.completed": {
         const s = event.data.object;
-        // TODO: once Llama has user accounts, grant plan access here (s.customer, s.metadata.plan).
-        console.log("subscription_started", { customer: s.customer, plan: s.metadata?.plan, period: s.metadata?.period });
+        // TODO: once Llama has user accounts, grant plan access here (s.customer, s.metadata.plan),
+        // and enable friend invites (up to 5) when s.metadata.together === "yes".
+        console.log("subscription_started", {
+          customer: s.customer,
+          plan: s.metadata?.plan,
+          period: s.metadata?.period,
+          together: s.metadata?.together === "yes",
+        });
         break;
       }
       case "customer.subscription.updated": {
         const sub = event.data.object;
-        console.log("subscription_updated", { id: sub.id, status: sub.status, price: sub.items.data[0]?.price?.lookup_key });
+        // Lists every item, so the Together add-on shows up next to the plan.
+        console.log("subscription_updated", {
+          id: sub.id,
+          status: sub.status,
+          prices: sub.items.data.map((i) => i.price?.lookup_key),
+        });
         break;
       }
       case "customer.subscription.deleted":

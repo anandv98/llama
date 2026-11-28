@@ -68,6 +68,10 @@
         <form method="post" action="/api/checkout">
           <input type="hidden" name="plan" value="explorer" />
           <input type="hidden" name="period" value="monthly" class="period-field" />
+          <label class="addon">
+            <input type="checkbox" name="together" class="together-field" />
+            <span><strong>+ Together · <span class="addon-price" data-usd="5">$5</span>/mo</strong><small class="together-note">Invite up to 5 friends to plan and edit trips with you.</small></span>
+          </label>
           <button class="btn btn-primary" type="submit"><span class="trial-label">Start 7-day free trial</span></button>
         </form>
       </article>
@@ -79,13 +83,17 @@
         <div class="billed"></div>
         <ul>
           <li>Everything in Explorer</li>
-          <li>Share trips with up to 6 travelers</li>
+          <li>Multi-city &amp; round-the-world planning</li>
           <li>Real-time disruption rebooking help</li>
           <li>Priority 24/7 support</li>
         </ul>
         <form method="post" action="/api/checkout">
           <input type="hidden" name="plan" value="globetrotter" />
           <input type="hidden" name="period" value="monthly" class="period-field" />
+          <label class="addon">
+            <input type="checkbox" name="together" class="together-field" />
+            <span><strong>+ Together · <span class="addon-price" data-usd="5">$5</span>/mo</strong><small class="together-note">Invite up to 5 friends to plan and edit trips with you.</small></span>
+          </label>
           <button class="btn btn-primary" type="submit"><span class="trial-label">Start 7-day free trial</span></button>
         </form>
       </article>
@@ -97,6 +105,7 @@
     <p class="fineprint" style="font-size:0.85rem;margin-top:20px">
       Prices include tax. You'll pay in your local currency at checkout, and you won't be charged until your free trial ends.
       Cancel anytime for a pro-rata refund of unused time.
+      Together is a monthly add-on to Explorer or Globetrotter; friend invites are rolling out soon.
     </p>
 
     <section class="signup" style="text-align:center">
@@ -130,6 +139,10 @@
           const billed = plan.querySelector(".billed");
           billed.innerHTML = usd && period === "yearly" ? `Billed ${fmt(monthly * 12)} yearly` : "&nbsp;";
         });
+        document.querySelectorAll(".addon-price").forEach((el) => {
+          const n = Number(el.dataset.usd) * rate;
+          el.textContent = sym + (rate >= 50 ? Math.round(n / 10) * 10 : Math.round(n * 100) / 100).toLocaleString();
+        });
       }
 
       document.querySelectorAll(".toggle button").forEach((b) =>
@@ -141,6 +154,16 @@
           document.querySelectorAll(".trial-label").forEach(
             (l) => (l.textContent = period === "yearly" ? "Start with 1 month free" : "Start 7-day free trial")
           );
+          // Together is a monthly add-on: Checkout can't mix it with a yearly plan.
+          document.querySelectorAll(".together-field").forEach((cb) => {
+            const yearly = period === "yearly";
+            cb.disabled = yearly;
+            if (yearly) cb.checked = false;
+            cb.closest(".addon").classList.toggle("is-disabled", yearly);
+            cb.closest(".addon").querySelector(".together-note").textContent = yearly
+              ? "Available with monthly plans."
+              : "Invite up to 5 friends to plan and edit trips with you.";
+          });
           render();
         })
       );
